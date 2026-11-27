@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Grafik mediów</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Grafik mediów">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#EFF1ED" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121A1C" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EFF1ED; --surface:#FFFFFF; --sunk:#F6F7F4; --line:#DCE1DA; --ink:#1B2629; --muted:#5F6B6C;
+  --accent:#2B5A6D; --accent-ink:#FFFFFF; --accent-soft:#E1EBEE;
+  --warn:#9C5F0C; --warn-soft:#F7EAD2; --ok:#2E6B4D; --ok-soft:#DFEDE4; --danger:#A13A30;
+  --c-rolka:#2B5A6D; --c-post:#6B4E9B; --c-relacja:#B0602A; --c-story:#2E7A63; --c-inne:#6E7778; --on-type:#FFFFFF; --scrim:rgba(20,30,32,.45);
+  --font:"Schibsted Grotesk","Segoe UI",system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121A1C; --surface:#1A2427; --sunk:#162023; --line:#2C393C; --ink:#E5EAE7; --muted:#97A3A1;
+    --accent:#8CBACC; --accent-ink:#0F2027; --accent-soft:#21343B;
+    --warn:#E2B46A; --warn-soft:#3A2E1B; --ok:#8DC7A6; --ok-soft:#1E3328; --danger:#E3897F; --c-rolka:#8CBACC; --c-post:#B9A2E0; --c-relacja:#E6A374; --c-story:#86CDB4; --c-inne:#A7B0B1; --on-type:#0F1B1F; --scrim:rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+    --paper:#121A1C; --surface:#1A2427; --sunk:#162023; --line:#2C393C; --ink:#E5EAE7; --muted:#97A3A1;
+    --accent:#8CBACC; --accent-ink:#0F2027; --accent-soft:#21343B;
+    --warn:#E2B46A; --warn-soft:#3A2E1B; --ok:#8DC7A6; --ok-soft:#1E3328; --danger:#E3897F; --c-rolka:#8CBACC; --c-post:#B9A2E0; --c-relacja:#E6A374; --c-story:#86CDB4; --c-inne:#A7B0B1; --scrim:rgba(0,0,0,.6);
+    color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:852px;margin:0 auto;padding-block:0 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+.top-in{max-width:852px;margin:0 auto;padding-block:14px 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.who{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 6px 5px 12px;font-size:14px;font-weight:600}
+.who .change{font-size:12px;font-weight:500;color:var(--muted);background:var(--sunk);border-radius:999px;padding:2px 8px}
+.zj-row{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+.zj-row::-webkit-scrollbar{display:none}
+.zj{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 12px;font-weight:600;font-size:14px;line-height:1.25;text-align:left}
+.zj small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+.zj[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.zj[aria-pressed="true"] small{color:inherit;opacity:.75}
+.zj.past{background:var(--sunk);color:var(--muted);border-style:dashed}
+.zj.past[aria-pressed="true"]{background:var(--muted);border-color:var(--muted);border-style:solid;color:var(--paper)}
+.cday.past{background:var(--sunk)}
+.cday.past .cdate b{color:var(--muted);font-weight:500}
+.cday.past .citem,.cday.past .cdots{opacity:.55}
+.past-note{margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--sunk);border:1px dashed var(--line);color:var(--muted);font-size:14px}
+.tabs{display:flex;margin-top:10px}
+.tab{flex:1;border:0;background:none;padding:11px 6px;font-weight:600;font-size:15px;color:var(--muted);border-bottom:2px solid transparent;display:flex;align-items:center;justify-content:center;gap:6px}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab .n{font-size:12px;min-width:20px;padding:0 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-variant-numeric:tabular-nums}
+
+.banner{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:14px}
+.loading{margin-top:28px;padding:32px;text-align:center;color:var(--muted)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+.panel h2{margin:0;font-size:16px;font-weight:700}
+.panel p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.mine{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mine span{background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.progress{flex:1 1 200px}
+.progress-label{font-size:13px;color:var(--muted);margin-bottom:6px}
+.progress-label b{color:var(--ink);font-variant-numeric:tabular-nums}
+.track{height:6px;border-radius:6px;background:var(--sunk);overflow:hidden}
+.track i{display:block;height:100%;background:var(--ok);border-radius:6px}
+.date{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.date input{border:1px solid var(--line);background:var(--sunk);border-radius:8px;padding:5px 8px}
+.toggle-missing{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--warn)}
+.toggle-missing[aria-pressed="true"]{background:var(--warn);border-color:var(--warn);color:var(--surface)}
+
+.day{margin-top:22px}
+.day h3{position:sticky;top:var(--hdr,150px);z-index:5;margin:0 0 8px;padding:6px 0;background:var(--paper);font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.slot{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.slot-head{display:flex;gap:14px;align-items:flex-start;padding:14px 16px 10px}
+.time{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;min-width:62px}
+.titles{flex:1;min-width:0}
+.title{font-weight:700;font-size:16px;line-height:1.25}
+.sname{display:block;width:100%;margin:3px 0 0 -6px;padding:2px 6px;border:1px solid transparent;border-radius:6px;background:transparent;font-size:14px;font-weight:600;color:var(--accent)}
+.sname::placeholder{color:var(--muted);font-weight:500;opacity:.8}
+.sname:hover{border-color:var(--line)}
+.sname:focus{border-color:var(--accent);background:var(--sunk)}
+.badge{flex:0 0 auto;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.role{display:flex;gap:12px;align-items:flex-start;padding:10px 16px;border-top:1px solid var(--line)}
+.role-name{display:flex;align-items:center;gap:6px;min-width:84px;padding-top:5px;font-size:13px;font-weight:600;color:var(--muted)}
+.role-name svg{width:16px;height:16px;flex:0 0 auto}
+.role-body{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:32px}
+.empty-role{font-size:13px;color:var(--warn);font-weight:600;padding-right:4px}
+.chip{display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 4px 0 12px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);font-size:14px;font-weight:600}
+.chip.me{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip button{width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:16px;line-height:1;opacity:.7}
+.chip button:hover{opacity:1;background:var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-weight:600;font-size:14px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.sm{height:32px;padding:0 12px;border-radius:999px;font-size:13px}
+.btn.ghost{background:transparent}
+.add{height:32px;padding:0 10px;border:1px dashed var(--line);border-radius:999px;background:transparent;font-size:13px;color:var(--muted);max-width:140px}
+.notes{padding:8px 16px 12px;border-top:1px solid var(--line);background:var(--sunk)}
+.note-text{font-size:14px;white-space:pre-wrap;margin-bottom:2px}
+.link{border:0;background:none;padding:2px 0;font-size:13px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+textarea,.field input,.field select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}
+textarea{min-height:70px;resize:vertical}
+.note-box textarea{background:var(--surface)}
+
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px}
+.section-head h2{margin:0;font-size:18px;font-weight:700}
+.filters{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px;scrollbar-width:none}
+.filter{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted)}
+.filter[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form .full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.vcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px}
+.vtop{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.vtitle{font-weight:700;font-size:16px}
+.vmeta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;font-size:13px;color:var(--muted)}
+.vmeta b{color:var(--ink);font-weight:600}
+.late,.vmeta b.late{color:var(--danger);font-weight:700}
+.vnotes{margin-top:8px;font-size:14px;white-space:pre-wrap;color:var(--muted)}
+.vactions{display:flex;gap:16px;margin-top:10px}
+.vstatus{flex:0 0 auto;border:0;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;cursor:pointer}
+.vstatus.todo{background:var(--sunk);color:var(--muted);border:1px solid var(--line)}
+.vstatus.doing{background:var(--warn-soft);color:var(--warn)}
+.vstatus.ready{background:var(--accent-soft);color:var(--accent)}
+.vstatus.published{background:var(--ok-soft);color:var(--ok)}
+
+.person{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line)}
+.person:first-child{border-top:0}
+.pname{flex:1 1 140px;min-width:0;margin-left:-6px;padding:4px 6px;border:1px solid transparent;border-radius:6px;background:transparent;font-weight:700;font-size:15px}
+.pname:hover{border-color:var(--line)}
+.pname:focus{border-color:var(--accent);background:var(--sunk)}
+.you{font-size:12px;font-weight:600;color:var(--muted)}
+.pills{display:flex;gap:6px}
+.pill{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;font-size:13px;font-weight:600;color:var(--muted)}
+.pill[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent-soft);color:var(--accent)}
+.avail{height:30px;padding:0 12px;border:0;border-radius:999px;font-size:13px;font-weight:700;background:var(--ok-soft);color:var(--ok)}
+.avail.off{background:var(--warn-soft);color:var(--warn)}
+.x{width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:18px}
+.x:hover{background:var(--sunk);color:var(--danger)}
+.list{padding:0}
+.addrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.addrow input[type=text]{flex:1 1 180px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}
+.hint{font-size:13px;color:var(--muted);margin-top:12px}
+
+.picker h2{font-size:20px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:14px}
+.names button{height:48px;border:1px solid var(--line);border-radius:12px;background:var(--sunk);font-weight:700;font-size:15px}
+.names button:hover{border-color:var(--accent);color:var(--accent)}
+.skip{margin-top:14px}
+
+.empty{padding:28px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;transition:opacity .2s,transform .2s;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:520px){
+  .slot-head{padding:12px 14px 8px;gap:12px;flex-wrap:wrap}
+  .time{font-size:19px;min-width:52px}
+  .badge{order:3;margin-left:64px}
+  .role{flex-direction:column;gap:6px;padding:10px 14px}
+  .role-name{padding-top:0}
+  .notes{padding:8px 14px 12px}
+  .form{grid-template-columns:1fr}
+}
+.sub{font-size:13px;color:var(--muted);margin-top:2px}
+.formbtns{display:flex;flex-wrap:wrap;gap:8px}
+.btn.danger{color:var(--danger)}
+.cal-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.meter{font-size:13px;color:var(--muted)}
+.meter b{color:var(--ink)}
+.mine-t{color:var(--accent)}
+.mine-t[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:9px;height:9px;border-radius:3px;display:inline-block}
+.t-rolka{--tc:var(--c-rolka)}.t-post{--tc:var(--c-post)}.t-relacja{--tc:var(--c-relacja)}.t-story{--tc:var(--c-relacja)}.t-inne{--tc:var(--c-inne)}
+.dot{background:var(--tc)}
+.cal{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cal-head,.cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-head div{padding:8px;font-size:12px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line);text-align:center}
+.cday{min-height:104px;padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px;min-width:0}
+.cal-week .cday:nth-child(7){border-right:0}
+.cday.out{background:var(--sunk)}
+.cday.out .cdate{opacity:.4}
+.cday.zday{background:var(--accent-soft)}
+.cday.past.zday{background:var(--sunk)}
+.cdate{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.cdate b{font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.cdate .wd{display:none}
+.cday.today .cdate b{background:var(--ink);color:var(--paper);border-radius:6px;padding:0 5px}
+.ztag{font-size:10px;font-weight:700;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cadd{margin-left:auto;width:22px;height:22px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:16px;line-height:1;opacity:0}
+.cday:hover .cadd,.cadd:focus-visible{opacity:1}
+.cadd:hover{background:var(--sunk);color:var(--accent)}
+.citem{display:flex;flex-direction:column;align-items:stretch;text-align:left;width:100%;border:0;border-radius:7px;background:var(--tc);color:var(--on-type);padding:4px 6px;font-size:12px;line-height:1.3;min-width:0}
+.citem:hover{filter:brightness(1.08)}
+.citem .ctype,.citem .cst.cst,.citem .cwho{color:inherit;opacity:.85}
+.citem.pub{opacity:.5}
+.ctop{display:flex;justify-content:space-between;gap:4px}
+.ctype{font-weight:700;color:var(--tc);font-size:11px}
+.cst{font-size:10px;font-weight:700;white-space:nowrap}
+.cst.s-todo{color:var(--muted)}.cst.s-doing{color:var(--warn)}.cst.s-ready{color:var(--accent)}.cst.s-published{color:var(--ok)}
+.ctitle{font-weight:600;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cwho{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.undated{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:10px}
+.cdots{display:none}
+.cday{cursor:pointer}
+.cday.out{cursor:default}
+.cday.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+.cdate .mon{font-size:11px}
+.dayp-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dayp-head h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dayp p{margin-top:8px}
+.dayp-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.dcard{display:flex;flex-direction:column;gap:2px;text-align:left;width:100%;border:1px solid var(--line);border-left:4px solid var(--tc);border-radius:10px;background:var(--surface);padding:10px 12px;font-size:14px}
+.dcard:hover{border-color:var(--tc)}
+.dcard.pub{opacity:.65}
+.dtitle{font-weight:700;font-size:15px}
+.dnotes{color:var(--muted);font-size:13px;white-space:pre-wrap;margin-top:2px}
+.dot.pub{opacity:.45}
+.more{font-size:10px;font-weight:700;color:var(--muted);line-height:1}
+@media (max-width:700px){
+  .cal-head div{padding:6px 0;font-size:11px}
+  .cday{min-height:52px;padding:4px 2px;align-items:center;gap:3px;border-bottom:1px solid var(--line)}
+  .cday .cadd,.cday .ztag,.cday .citem .ctop{display:none}
+  .cday .cdots{display:none!important}
+  .cday{justify-content:flex-start}
+  .cday .citem{padding:2px 3px;border-radius:4px;font-size:9px;line-height:1.2;gap:0}
+  .cday .citem .ctitle{font-size:9px;-webkit-line-clamp:2;word-break:break-word}
+  .cday .citem .cwho{font-size:8px}
+  .cdate{justify-content:center;flex-direction:column;gap:0;line-height:1.1}
+  .cdate b{font-size:14px}
+  .cdate .mon{font-size:9px;line-height:1}
+  .cday.today .cdate b{padding:1px 5px}
+  .cdots{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px;max-width:100%}
+  .cdots .dot{width:7px;height:7px;border-radius:50%}
+  .cday.out{background:var(--sunk)}
+}
+.modal{position:fixed;inset:0;z-index:60;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.modal-box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:380px;width:100%}
+.modal-box p{margin:0 0 14px;font-weight:600}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+
+/* ---------- dodatki: logowanie, konta, PWA ---------- */
+.wrap{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+.top.gate .zj-row,.top.gate .tabs{display:none}
+.top.gate .top-in{padding-bottom:14px}
+.who[hidden]{display:none}
+.gate-panel h2{font-size:20px}
+.gate-panel .btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.gate-panel .btn{height:44px;padding:0 18px;font-size:15px}
+.gate-msg{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:14px}
+.pill:disabled{cursor:default}
+span.pname{display:block;border-color:transparent}
+span.avail{display:inline-flex;align-items:center}
+.acct{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 16px;border-top:1px solid var(--line)}
+.acct:first-of-type{border-top:0}
+.acct-who{flex:1 1 180px;min-width:0}
+.acct-who b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis}
+.acct-who .sub{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sel{height:32px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);font-size:13px;max-width:180px}
+.panel.list > h2{padding:16px 16px 4px}
+.panel.list > .sub{padding:0 16px 8px;margin:0}
+.import-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.import-row input[type=file]{flex:1 1 200px;font-size:13px}
+</style>
+</head>
+<body>
+<header class="top gate" id="top">
+  <div class="top-in">
+    <div class="brand">
+      <h1>Grafik mediów</h1>
+      <button class="who" id="whoBtn" type="button" hidden></button>
+    </div>
+    <div class="zj-row" id="zjazdy" role="group" aria-label="Zjazd"></div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="grafik">Plan zjazdu</button>
+      <button class="tab" role="tab" data-tab="rolki">Terminy <span class="n" id="reelCount">0</span></button>
+      <button class="tab" role="tab" data-tab="ekipa">Ekipa <span class="n" id="pendCount" hidden>0</span></button>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal" id="modal" hidden><div class="modal-box" role="alertdialog" aria-modal="true" aria-labelledby="modalMsg"><p id="modalMsg"></p><div class="modal-btns"><button class="btn ghost" id="modalNo">Anuluj</button><button class="btn primary" id="modalYes" style="background:var(--danger);border-color:var(--danger)">Usuń</button></div></div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, getDocsFromServer } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { firebaseConfig, BOOTSTRAP_PERSON_ID } from "./firebase-config.js";
+
+const SLOTS=[
+  {id:"pt2100",day:"Piątek",d:"Pt",time:"21:00",title:"Sesja I i uwielbienie"},
+  {id:"sb1000",day:"Sobota",d:"Sb",time:"10:00",title:"Uwielbienie"},
+  {id:"sb1030",day:"Sobota",d:"Sb",time:"10:30",title:"Sesja II"},
+  {id:"sb1200",day:"Sobota",d:"Sb",time:"12:00",title:"Sesja III"},
+  {id:"sb1600",day:"Sobota",d:"Sb",time:"16:00",title:"Uwielbienie"},
+  {id:"sb1630",day:"Sobota",d:"Sb",time:"16:30",title:"Sesja IV"},
+  {id:"sb1800",day:"Sobota",d:"Sb",time:"18:00",title:"Sesja V"},
+  {id:"sb2000",day:"Sobota",d:"Sb",time:"20:00",title:"Sesja VI i uwielbienie"},
+  {id:"nd1000",day:"Niedziela",d:"Nd",time:"10:00",title:"Sesja VII i modlitwa"}
+];
+const DAYS=["Piątek","Sobota","Niedziela"];
+const STATUSES=[["todo","Niezaczęte"],["doing","W trakcie"],["ready","Gotowe"],["published","Opublikowane"]];
+const ICON={
+  camera:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>'
+};
+const ROLES=[{key:"camera",flag:"camera",label:"Aparat"},{key:"video",flag:"reels",label:"Wideo"}];
+const S={people:[],signups:[],absences:[],reels:[],notes:{},zjazdy:{},names:{},users:[],pend:[],meta:{}};
+let pending=false, openNote=null, reelFilter="all", editingReel=null, showReelForm=false, onlyMissing=false;
+
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+let zjazd=+(ls.get("media-zjazd")||1);
+let tab=ls.get("media-tab")||"grafik";
+
+/* ---------- konto ---------- */
+let app=null, auth=null, db=null, user=null, account=null;
+let gate="boot";            // boot | noconfig | out | pending | in
+let loginMsg="", greeted=false, triedJoin=false;
+let me="";                  // id osoby z ekipy powiązanej z kontem
+const isAdm=()=>!!(account&&account.role==="admin");
+const canSign=pid=>isAdm()||(!!me&&pid===me);
+const canEditReel=r=>isAdm()||(user&&r.by===user.uid)||(!!me&&r.person===me);
+const canDelReel=r=>isAdm()||(user&&r.by===user.uid);
+const firstName=n=>String(n||"").trim().split(/\s+/)[0]||"";
+const fold=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ł/g,"l");
+const standalone=()=>window.navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches;
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const person=id=>S.people.find(p=>p.id===id);
+const isAbsent=(z,pid)=>S.absences.some(a=>a.zjazd===z&&a.person===pid);
+const signedFor=(z,slot,role)=>S.signups.filter(s=>s.zjazd===z&&s.slot===slot&&person(s.person)&&(!role||(s.role||"camera")===role));
+const signId=(slot,role,pid)=>role==="camera"?`${zjazd}_${slot}_${pid}`:`${zjazd}_${slot}_v_${pid}`;
+const byName=(a,b)=>String(a.name||"").localeCompare(String(b.name||""),"pl");
+const reelers=()=>S.people.filter(p=>p.reels).sort(byName);
+const today=()=>new Date().toISOString().slice(0,10);
+const fmtDate=d=>{if(!d)return "";const [y,m,dd]=d.split("-");return `${+dd}.${m}.${y}`};
+const shortDate=d=>{if(!d)return "";const [y,m,dd]=d.split("-");return `${+dd}.${m}`};
+const missingRoles=sid=>ROLES.filter(r=>!signedFor(zjazd,sid,r.key).length).map(r=>r.label.toLowerCase());
+const newId=()=>"x"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+let toastTimer=null;
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),1800);}
+
+/* ---------- warstwa danych (Cloud Firestore) ---------- */
+let loaded=false;
+function w(promise){Promise.resolve(promise).catch(fail);}
+function put(col,id,data){ localPut(col,id,data); render(); if(db) w(setDoc(doc(db,col,id),data)); }
+function patch(col,id,data){ const arr=localArr(col); const o=arr&&arr.find(x=>x.id===id); if(o)Object.assign(o,data); render(); if(db) w(updateDoc(doc(db,col,id),data)); }
+function del(col,id){ localDel(col,id); render(); if(db) w(deleteDoc(doc(db,col,id))); }
+function add(col,data){ const id=newId(); localPut(col,id,data); render(); if(db) w(setDoc(doc(db,col,id),data)); return id; }
+function localArr(col){return {people:S.people,signups:S.signups,absences:S.absences,reels:S.reels}[col]}
+function localPut(col,id,data){
+  if(col==="notes"){S.notes[id]=data.text;return}
+  if(col==="names"){S.names[id]=data.text;return}
+  if(col==="zjazdy"){S.zjazdy[id]=data.date;return}
+  const arr=localArr(col); const i=arr.findIndex(x=>x.id===id);
+  if(i>=0)arr[i]={id,...data}; else arr.push({id,...data});
+}
+function localDel(col,id){
+  if(col==="notes"){delete S.notes[id];return}
+  if(col==="names"){delete S.names[id];return}
+  const arr=localArr(col); const i=arr.findIndex(x=>x.id===id); if(i>=0)arr.splice(i,1);
+}
+let askFn=null;
+function ask(msg,fn,yes="Usuń",danger=true){
+  document.getElementById("modalMsg").textContent=msg;askFn=fn;
+  const y=document.getElementById("modalYes"); y.textContent=yes;
+  y.style.background=danger?"var(--danger)":""; y.style.borderColor=danger?"var(--danger)":"";
+  document.getElementById("modal").hidden=false;y.focus();
+}
+function closeAsk(){document.getElementById("modal").hidden=true;askFn=null;}
+let failShown=false;
+function fail(e){
+  console.error(e);
+  const c=e&&e.code;
+  banner(c==="permission-denied" ? "Nie masz uprawnień do tej zmiany. Zmiany cudzych wpisów i ekipy może robić admin." : c==="resource-exhausted" ? "Przekroczono dzienny limit darmowej bazy. Spróbuj jutro." : c==="unavailable" ? "Brak połączenia. Zmiana zapisze się, gdy wróci internet." : "Nie udało się zapisać zmiany. Sprawdź internet i spróbuj ponownie.");
+}
+function banner(msg){
+  let b=document.getElementById("banner");
+  if(!b){b=document.createElement("div");b.id="banner";b.className="banner";b.setAttribute("role","alert");document.getElementById("main").prepend(b)}
+  b.textContent=msg; failShown=true;
+}
+function clearBanner(){const b=document.getElementById("banner");if(b)b.remove();failShown=false;}
+
+/* ---------- render ---------- */
+function setHdr(){document.documentElement.style.setProperty("--hdr",document.getElementById("top").offsetHeight+"px");}
+function render(){
+  const ae=document.activeElement;
+  if(ae && document.getElementById("main").contains(ae) && (ae.tagName==="TEXTAREA"||(ae.tagName==="INPUT"&&ae.type!=="date"&&ae.type!=="file"))){pending=true;return}
+  pending=false;
+  renderTop();
+  const main=document.getElementById("main");
+  const keep=document.getElementById("banner");
+  if(gate!=="in"){main.innerHTML=viewGate();}
+  else if(!loaded){main.innerHTML=`<div class="loading">Wczytywanie grafiku…</div>`;}
+  else {main.innerHTML = tab==="grafik"?viewGrafik(): tab==="rolki"?viewRolki(): viewEkipa();}
+  if(keep&&failShown) main.prepend(keep);
+  setHdr();
+}
+function renderTop(){
+  const top=document.getElementById("top"), who=document.getElementById("whoBtn");
+  top.classList.toggle("gate",gate!=="in");
+  if(user){
+    const p=person(me);
+    who.hidden=false;
+    who.innerHTML=`${esc(p?p.name:firstName(user.displayName)||user.email)} <span class="change">wyloguj</span>`;
+    who.setAttribute("aria-label",`Zalogowano jako ${user.email}. Wyloguj`);
+  } else { who.hidden=true; }
+  if(gate!=="in") return;
+  document.getElementById("zjazdy").innerHTML=[1,2,3,4,5].map(n=>{
+    const d=S.zjazdy["z"+n];
+    const past=d&&addDays(d,2)<localToday();
+    return `<button class="zj${past?" past":""}" data-zj="${n}" aria-pressed="${n===zjazd}">Zjazd ${n}<small>${d?esc(shortDate(d))+(past?", był":""):"bez daty"}</small></button>`}).join("");
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.tab===tab));
+  document.getElementById("reelCount").textContent=S.reels.filter(r=>r.status!=="published").length;
+  const pc=document.getElementById("pendCount"); pc.hidden=!(isAdm()&&S.pend.length); pc.textContent=S.pend.length;
+}
+
+function viewGate(){
+  if(gate==="boot") return `<div class="loading">${ss.get("media-redirect")?"Kończę logowanie…":"Wczytywanie…"}</div>`;
+  if(gate==="noconfig") return `<section class="panel gate-panel"><h2>Brak konfiguracji Firebase</h2><p>Wklej config swojej aplikacji Firebase do pliku <b>firebase-config.js</b> i odśwież stronę.</p></section>`;
+  if(gate==="pending") return `<section class="panel gate-panel">
+    <h2>Czekaj na akceptację</h2>
+    <p>Zalogowano jako <b style="color:var(--ink)">${esc(user&&user.email)}</b>. Admin musi zaakceptować twoje konto i połączyć je z twoją osobą z ekipy. Ta strona odświeży się sama, kiedy to zrobi.</p>
+    <div class="btns"><button class="btn" data-logout>Wyloguj</button></div>
+  </section>`;
+  return `<section class="panel gate-panel">
+    <h2>Zaloguj się</h2>
+    <p>Zaloguj się kontem Google, żeby zobaczyć grafik i zapisywać się na zmiany. Zapamiętamy cię na tym urządzeniu.</p>
+    <div class="btns"><button class="btn primary" data-login="popup">Zaloguj się przez Google</button></div>
+    ${loginMsg?`<div class="gate-msg" role="alert">${esc(loginMsg)}</div>`:""}
+    <div class="skip"><button class="link" data-login="redirect">Nie działa? Zaloguj przez przekierowanie</button></div>
+  </section>`;
+}
+
+function viewGrafik(){
+  const meP=person(me);
+  const adm=isAdm();
+  const full=SLOTS.filter(s=>!missingRoles(s.id).length).length;
+  const missingCount=SLOTS.length-full;
+  const absent=meP&&isAbsent(zjazd,me);
+  const mine=meP?SLOTS.flatMap(s=>ROLES.filter(r=>signedFor(zjazd,s.id,r.key).some(u=>u.person===me)).map(r=>`${s.d} ${s.time} ${r.label.toLowerCase()}`)):[];
+  const zd=S.zjazdy["z"+zjazd];
+  let h=zd&&addDays(zd,2)<localToday()?`<div class="past-note">Ten zjazd już się odbył (${esc(fmtDate(zd))}).</div>`:"";
+  h+=`<section class="panel">`;
+  if(absent){
+    h+=`<h2>Nie ma cię na tym zjeździe</h2><p>Zgłosiłeś nieobecność, więc nie da się cię wpisać do grafiku.</p><div style="margin-top:10px"><button class="btn sm" data-absent="${esc(me)}">Jednak będę</button></div>`;
+  } else if(meP){
+    h+=`<h2>${mine.length?`Twoje zmiany na zjeździe ${zjazd}: ${mine.length}`:`Nie masz jeszcze zmian na zjeździe ${zjazd}`}</h2>`;
+    h+= mine.length?`<div class="mine">${mine.map(m=>`<span>${esc(m)}</span>`).join("")}</div>`:`<p>Kliknij „Zapisz mnie” przy bloku, na którym chcesz robić zdjęcia albo wideo.</p>`;
+  } else {
+    h+=`<h2>Zjazd ${zjazd}</h2><p>${adm?"Połącz swoje konto z osobą z ekipy w zakładce „Ekipa”, żeby się zapisywać.":"Twoje konto nie jest jeszcze połączone z osobą z ekipy. Poproś admina, żeby to zrobił."}</p>`;
+  }
+  h+=`<div class="bar">
+      <div class="progress"><div class="progress-label">Obsadzone bloki: <b>${full} z ${SLOTS.length}</b></div><div class="track"><i style="width:${Math.round(full/SLOTS.length*100)}%"></i></div></div>
+      ${missingCount||onlyMissing?`<button class="toggle-missing" data-onlymissing aria-pressed="${onlyMissing}">${onlyMissing?"Pokaż wszystkie":`Pokaż braki (${missingCount})`}</button>`:""}
+      <label class="date">Data zjazdu <input type="date" id="zdate" value="${esc(S.zjazdy["z"+zjazd]||"")}"${adm?"":` disabled title="Datę zjazdu ustawia admin"`}></label>
+    </div></section>`;
+  if(!S.people.length) return h+`<div class="empty">Nie ma jeszcze nikogo w ekipie. ${adm?"Dodaj osoby albo zaimportuj dane w zakładce „Ekipa”.":"Admin doda osoby w zakładce „Ekipa”."}</div>`;
+  for(const day of DAYS){
+    const slots=SLOTS.filter(x=>x.day===day&&(!onlyMissing||missingRoles(x.id).length));
+    if(!slots.length) continue;
+    h+=`<section class="day"><h3>${day}</h3>`;
+    for(const s of slots) h+=slotCard(s,meP);
+    h+=`</section>`;
+  }
+  if(onlyMissing&&!missingCount) h+=`<div class="empty">Wszystkie bloki są obsadzone.</div>`;
+  return h;
+}
+
+function slotCard(s,meP){
+  const adm=isAdm();
+  const allIds=signedFor(zjazd,s.id).map(u=>u.person);
+  const miss=missingRoles(s.id);
+  const nk=zjazd+"_"+s.id, note=S.notes[nk]||"";
+  let h=`<article class="slot">
+    <div class="slot-head">
+      <div class="time">${s.time}</div>
+      <div class="titles"><div class="title">${esc(s.title)}</div>
+        <input class="sname" data-sname="${esc(nk)}" value="${esc(S.names[nk]||"")}" placeholder="+ dodaj nazwę sesji" aria-label="Nazwa: ${esc(s.title)}" maxlength="80"></div>
+      <span class="badge ${miss.length?"warn":"ok"}">${miss.length?`Brak: ${miss.join(", ")}`:"Komplet"}</span>
+    </div>`;
+  for(const r of ROLES){
+    const ups=signedFor(zjazd,s.id,r.key);
+    const others=adm?S.people.filter(p=>p[r.flag]&&p.id!==me&&!allIds.includes(p.id)&&!isAbsent(zjazd,p.id)).sort(byName):[];
+    const canMe=meP&&meP[r.flag]&&!isAbsent(zjazd,me)&&!allIds.includes(me);
+    h+=`<div class="role"><div class="role-name">${ICON[r.key]}${r.label}</div><div class="role-body">
+      ${ups.length?"":`<span class="empty-role">Nikogo</span>`}
+      ${ups.map(u=>{const p=person(u.person);return `<span class="chip${u.person===me?" me":""}"${canSign(u.person)?"":` style="padding-right:12px"`}>${esc(p.name)}${canSign(u.person)?`<button data-unsign="${esc(u.id)}" aria-label="Wypisz ${esc(p.name)}">×</button>`:""}</span>`}).join("")}
+      ${canMe?`<button class="btn sm primary" data-sign="${esc(s.id)}" data-role="${r.key}">Zapisz mnie</button>`:""}
+      ${others.length?`<select class="add" data-addto="${esc(s.id)}" data-role="${r.key}" aria-label="Dopisz kogoś: ${r.label.toLowerCase()}, ${esc(s.title)}"><option value="">+ ktoś inny</option>${others.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select>`:""}
+    </div></div>`;
+  }
+  if(openNote===nk){
+    h+=`<div class="notes note-box"><textarea data-note="${esc(nk)}" placeholder="Np. kto ma ujęcia z tyłu sali, co jest ważne">${esc(note)}</textarea><button class="link" data-closenote>Gotowe</button></div>`;
+  } else if(note){
+    h+=`<div class="notes"><div class="note-text">${esc(note)}</div><button class="link" data-opennote="${esc(nk)}">Edytuj notatkę</button></div>`;
+  } else {
+    h+=`<div class="notes"><button class="link" data-opennote="${esc(nk)}">+ Notatka</button></div>`;
+  }
+  return h+`</article>`;
+}
+
+const TYPES=[["rolka","Rolka"],["post","Post"],["relacja","Relacja"],["inne","Inne"]];
+const typeLabel=k=>(TYPES.find(t=>t[0]===(k==="story"?"relacja":k))||["","Rolka"])[1];
+const pad=n=>String(n).padStart(2,"0");
+const isoD=dt=>`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
+const parseD=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return isoD(d)};
+const WD=["Pn","Wt","Śr","Cz","Pt","Sb","Nd"];
+const MON=["sty","lut","mar","kwi","maj","cze","lip","sie","wrz","paź","lis","gru"];
+const localToday=()=>isoD(new Date());
+let formDate="", onlyMine=false, selDay="";
+const WDF=["Poniedziałek","Wtorek","Środa","Czwartek","Piątek","Sobota","Niedziela"];
+const MONF=["stycznia","lutego","marca","kwietnia","maja","czerwca","lipca","sierpnia","września","października","listopada","grudnia"];
+function period(){
+  const s=S.zjazdy["z"+zjazd], n=S.zjazdy["z"+(zjazd+1)];
+  const start=s||localToday();
+  const hasNext=!!(n&&n>start);
+  return {start,end:hasNext?addDays(n,-1):addDays(start,55),hasStart:!!s,hasNext,next:n};
+}
+function viewRolki(){
+  const pr=period();
+  const meP=person(me);
+  const mineOnly=onlyMine&&meP;
+  const inP=r=>r.deadline&&r.deadline>=pr.start&&r.deadline<=pr.end&&(!mineOnly||r.person===me);
+  const items=S.reels.filter(inP);
+  const undated=S.reels.filter(r=>!r.deadline&&(!mineOnly||r.person===me));
+  const done=items.filter(r=>r.status==="published").length;
+  const zdays={};
+  [1,2,3,4,5].forEach(n=>{const d=S.zjazdy["z"+n];if(d)for(let i=0;i<3;i++)zdays[addDays(d,i)]=n;});
+  const ed=editingReel?S.reels.find(r=>r.id===editingReel):null;
+  const formOpen=showReelForm||ed;
+  const range=`${fmtDate(pr.start)} – ${fmtDate(pr.end)}`;
+  let h=`<div class="section-head"><div><h2>Terminy publikacji</h2><div class="sub">${pr.hasNext?`Od zjazdu ${zjazd} do zjazdu ${zjazd+1}`:pr.hasStart?`Od zjazdu ${zjazd}, 8 tygodni`:`Najbliższe 8 tygodni`}: ${range}</div></div>${formOpen?"":`<button class="btn primary" data-addday="">+ Dodaj</button>`}</div>`;
+  if(!pr.hasStart||!pr.hasNext) h+=`<p class="hint">${!pr.hasStart?`Ustaw datę zjazdu ${zjazd}`:`Ustaw datę zjazdu ${zjazd+1}`} w zakładce Plan zjazdu, a kalendarz dopasuje się do okresu między zjazdami.</p>`;
+  if(formOpen){
+    const ppl=[...S.people].sort(byName);
+    const ro=ed&&!canEditReel(ed), dis=ro?" disabled":"";
+    h+=`<section class="panel" id="cform"><h2>${ro?"Wpis":ed?"Edytuj wpis":"Nowy wpis"}</h2>${ro?`<p>Ten wpis może zmienić jego autor, osoba, która wrzuca, albo admin.</p>`:""}<div class="form" style="margin-top:12px">
+      <div class="field full"><label for="rTitle">Co wrzucamy</label><input id="rTitle" placeholder="Np. Rolka z uwielbienia w sobotę" value="${esc(ed?.title||"")}"${dis}></div>
+      <div class="field"><label for="rType">Rodzaj</label><select id="rType"${dis}>${TYPES.map(([k,l])=>`<option value="${k}"${((ed?.type==="story"?"relacja":ed?.type)||"rolka")===k?" selected":""}>${l}</option>`).join("")}</select></div>
+      <div class="field"><label for="rDeadline">Kiedy wrzucamy</label><input id="rDeadline" type="date" value="${esc(ed?ed.deadline||"":formDate)}"${dis}></div>
+      <div class="field"><label for="rPerson">Kto wrzuca</label><select id="rPerson"${dis}><option value="">nieprzypisane</option>${ppl.map(p=>`<option value="${esc(p.id)}"${(ed?ed.person:me)===p.id?" selected":""}>${esc(p.name)}</option>`).join("")}</select></div>
+      <div class="field"><label for="rStatus">Status</label><select id="rStatus"${dis}>${STATUSES.map(([k,l])=>`<option value="${k}"${(ed?.status||"todo")===k?" selected":""}>${l}</option>`).join("")}</select></div>
+      <div class="field full"><label for="rNotes">Notatki</label><textarea id="rNotes" placeholder="Pomysł, muzyka, ujęcia, opis, hashtagi"${dis}>${esc(ed?.notes||"")}</textarea></div>
+      <div class="full formbtns">${ro?`<button class="btn" id="cancelReel">Zamknij</button>`:`<button class="btn primary" id="saveReel">${ed?"Zapisz zmiany":"Dodaj do kalendarza"}</button><button class="btn ghost" id="cancelReel">Anuluj</button>${ed&&canDelReel(ed)?`<button class="btn ghost danger" id="delReel">Usuń</button>`:""}`}</div>
+    </div></section>`;
+  }
+  h+=`<div class="cal-tools"><span class="meter">Zaplanowane: <b>${items.length}</b>, opublikowane: <b>${done}</b></span>${meP?`<button class="toggle-missing mine-t" data-onlymine aria-pressed="${!!onlyMine}">${onlyMine?"Pokaż wszystkich":"Tylko moje"}</button>`:""}</div>
+  <div class="legend">${TYPES.map(([k,l])=>`<span><i class="dot t-${k}"></i>${l}</span>`).join("")}</div>`;
+  const td=localToday();
+  if(!selDay||selDay<pr.start||selDay>pr.end) selDay=(td>=pr.start&&td<=pr.end)?td:pr.start;
+  let cur=addDays(pr.start,-((parseD(pr.start).getDay()+6)%7));
+  h+=`<div class="cal"><div class="cal-head">${WD.map(w=>`<div>${w}</div>`).join("")}</div>`;
+  while(cur<=pr.end){
+    h+=`<div class="cal-week">`;
+    for(let i=0;i<7;i++){
+      const day=cur, dt=parseD(day), out=day<pr.start||day>pr.end;
+      const its=out?[]:items.filter(r=>r.deadline===day).sort((a,b)=>(a.created||0)-(b.created||0));
+      const z=zdays[day];
+      const mon=(dt.getDate()===1||day===pr.start)?`<span class="mon">${MON[dt.getMonth()]}</span>`:"";
+      h+=`<div class="cday${out?" out":""}${!out&&day<td?" past":""}${day===td?" today":""}${z?" zday":""}${its.length?" has":""}${day===selDay&&!out?" sel":""}"${out?"":` data-selday="${day}" role="button" tabindex="0" aria-label="${dt.getDate()} ${MONF[dt.getMonth()]}, wpisy: ${its.length}"`}>
+        <div class="cdate"><b>${dt.getDate()}</b>${mon}${z?`<span class="ztag">Zjazd ${z}</span>`:""}${out?"":`<button class="cadd" data-addday="${day}" aria-label="Dodaj wpis ${fmtDate(day)}">+</button>`}</div>
+        <div class="cdots">${its.slice(0,4).map(r=>`<i class="dot t-${esc(r.type||"rolka")}${r.status==="published"?" pub":""}"></i>`).join("")}${its.length>4?`<span class="more">+${its.length-4}</span>`:""}</div>
+        ${its.map(r=>{const p=person(r.person);return `<button class="citem t-${esc(r.type||"rolka")}${r.status==="published"?" pub":""}" data-editreel="${esc(r.id)}"><span class="ctop"><span class="ctype">${typeLabel(r.type||"rolka")}</span><span class="cst s-${esc(r.status||"todo")}">${(STATUSES.find(s=>s[0]===(r.status||"todo"))||["",""])[1]}</span></span><span class="ctitle">${esc(r.title)}</span><span class="cwho">${p?esc(p.name):"nikt"}</span></button>`}).join("")}
+      </div>`;
+      cur=addDays(cur,1);
+    }
+    h+=`</div>`;
+  }
+  h+=`</div>`;
+  const sd=parseD(selDay), sIts=items.filter(r=>r.deadline===selDay).sort((a,b)=>(a.created||0)-(b.created||0));
+  h+=`<section class="panel dayp"><div class="dayp-head"><h2>${WDF[(sd.getDay()+6)%7]}, ${sd.getDate()} ${MONF[sd.getMonth()]}${zdays[selDay]?` <span class="ztag">Zjazd ${zdays[selDay]}</span>`:""}</h2><button class="btn sm primary" data-addday="${selDay}">+ Dodaj</button></div>
+    ${sIts.length?`<div class="dayp-list">${sIts.map(r=>{const p=person(r.person);return `<button class="dcard t-${esc(r.type||"rolka")}${r.status==="published"?" pub":""}" data-editreel="${esc(r.id)}"><span class="ctop"><span class="ctype">${typeLabel(r.type||"rolka")}</span><span class="cst s-${esc(r.status||"todo")}">${(STATUSES.find(s=>s[0]===(r.status||"todo"))||["",""])[1]}</span></span><span class="dtitle">${esc(r.title)}</span><span class="cwho">Wrzuca: ${p?esc(p.name):"nikt"}</span>${r.notes?`<span class="dnotes">${esc(r.notes)}</span>`:""}</button>`}).join("")}</div>`:`<p>Nic nie jest zaplanowane na ten dzień.</p>`}
+  </section>`;
+  if(undated.length){
+    h+=`<section class="panel"><h2>Bez daty</h2><div class="undated">${undated.map(r=>{const p=person(r.person);return `<button class="citem t-${esc(r.type||"rolka")}" data-editreel="${esc(r.id)}"><span class="ctop"><span class="ctype">${typeLabel(r.type||"rolka")}</span></span><span class="ctitle">${esc(r.title)}</span><span class="cwho">${p?esc(p.name):"nikt"}</span></button>`}).join("")}</div></section>`;
+  }
+  return h;
+}
+
+/* ---------- Ekipa ---------- */
+const accSel={};
+function guessPerson(name){
+  const f=fold(firstName(name)); if(!f) return "";
+  const linked=new Set(S.users.map(u=>u.personId).filter(Boolean));
+  const p=S.people.find(p=>!linked.has(p.id)&&fold(p.name)===f);
+  return p?p.id:"";
+}
+function viewAccounts(){
+  if(!isAdm()) return {pend:"",acc:""};
+  const linked=new Map(S.users.filter(u=>u.personId).map(u=>[u.personId,u.id]));
+  const ppl=[...S.people].sort(byName);
+  let h="";
+  if(S.pend.length){
+    h+=`<section class="panel list"><h2>Czekają na akceptację (${S.pend.length})</h2><p class="sub">Nadaj rolę i połącz konto z osobą z ekipy.</p>`;
+    for(const a of [...S.pend].sort((x,y)=>(x.created||0)-(y.created||0))){
+      const sel=accSel[a.id]||(accSel[a.id]={role:"member",pid:guessPerson(a.name)||"__new"});
+      h+=`<div class="acct">
+        <div class="acct-who"><b>${esc(a.name||a.email)}</b><p class="sub">${esc(a.email)}</p></div>
+        <select class="sel" data-accrole="${esc(a.id)}" aria-label="Rola"><option value="member"${sel.role==="member"?" selected":""}>Member</option><option value="admin"${sel.role==="admin"?" selected":""}>Admin</option></select>
+        <select class="sel" data-accperson="${esc(a.id)}" aria-label="Osoba z ekipy"><option value="__new"${sel.pid==="__new"?" selected":""}>+ nowa osoba: ${esc(firstName(a.name)||a.email.split("@")[0])}</option>${ppl.filter(p=>!linked.has(p.id)).map(p=>`<option value="${esc(p.id)}"${sel.pid===p.id?" selected":""}>${esc(p.name)}</option>`).join("")}</select>
+        <button class="btn sm primary" data-accept="${esc(a.id)}">Akceptuj</button>
+        <button class="link" data-reject="${esc(a.id)}">Odrzuć</button>
+      </div>`;
+    }
+    h+=`</section>`;
+  }
+  const pendHtml=h; h="";
+  h+=`<section class="panel list"><h2>Konta z dostępem</h2><p class="sub">Admin może zmieniać ekipę i usuwać cudze wpisy. Member zapisuje tylko siebie.</p>`;
+  for(const u of [...S.users].sort((a,b)=>String(a.name||a.email).localeCompare(String(b.name||b.email),"pl"))){
+    h+=`<div class="acct">
+      <div class="acct-who"><b>${esc(u.name||u.email)}${u.id===user.uid?` <span class="you">to ty</span>`:""}</b><p class="sub">${esc(u.email)}</p></div>
+      <select class="sel" data-userrole="${esc(u.id)}" aria-label="Rola"${u.id===user.uid?" disabled":""}><option value="member"${u.role==="member"?" selected":""}>Member</option><option value="admin"${u.role==="admin"?" selected":""}>Admin</option></select>
+      <select class="sel" data-userperson="${esc(u.id)}" aria-label="Osoba z ekipy"><option value="">bez osoby</option>${ppl.filter(p=>!linked.has(p.id)||linked.get(p.id)===u.id).map(p=>`<option value="${esc(p.id)}"${u.personId===p.id?" selected":""}>${esc(p.name)}</option>`).join("")}</select>
+      ${u.id===user.uid?"":`<button class="x" data-revoke="${esc(u.id)}" aria-label="Odbierz dostęp ${esc(u.name||u.email)}">×</button>`}
+    </div>`;
+  }
+  h+=`</section>`;
+  const imp=S.meta.import;
+  h+=`<section class="panel"><h2>Import danych</h2>
+    <p>Wczytaj plik <b>dane.json</b> ze starej aplikacji. Wpisy, które już są w bazie, zostaną pominięte, więc ponowny import niczego nie zduplikuje ani nie nadpisze.</p>
+    <div class="import-row"><input type="file" id="importFile" accept=".json,application/json" aria-label="Plik dane.json"><button class="btn primary" id="importBtn">Importuj</button></div>
+    ${imp?`<p class="hint">Ostatni import: ${esc(new Date(imp.at).toLocaleString("pl-PL"))}, dodano ${+imp.added||0}, pominięto ${+imp.skipped||0}.</p>`:""}
+  </section>`;
+  return {pend:pendHtml,acc:h};
+}
+
+function viewEkipa(){
+  const adm=isAdm();
+  const ppl=[...S.people].sort(byName);
+  const here=ppl.filter(p=>!isAbsent(zjazd,p.id));
+  let h="";
+  const accV=viewAccounts();
+  h+=accV.pend;
+  h+=`<div class="section-head"><h2>Ekipa na zjeździe ${zjazd}</h2></div>
+  <section class="panel"><p style="margin:0">Będzie <b style="color:var(--ink)">${here.length} z ${ppl.length}</b> osób: aparat ${here.filter(p=>p.camera).length}, wideo ${here.filter(p=>p.reels).length}.</p></section>
+  <section class="panel list">`;
+  if(!ppl.length) h+=`<div class="empty" style="margin:16px">${adm?"Dodaj pierwszą osobę z ekipy poniżej albo zaimportuj dane.":"Nie ma jeszcze nikogo w ekipie."}</div>`;
+  for(const p of ppl){
+    const ab=isAbsent(zjazd,p.id);
+    const mineRow=p.id===me;
+    h+=`<div class="person">
+      ${adm?`<input class="pname" data-pname="${esc(p.id)}" value="${esc(p.name)}" aria-label="Imię" maxlength="40">`:`<span class="pname">${esc(p.name)}</span>`}${mineRow?`<span class="you">to ty</span>`:""}
+      <div class="pills"><button class="pill" data-prole="camera" data-p="${esc(p.id)}" aria-pressed="${!!p.camera}"${adm?"":" disabled"}>Aparat</button><button class="pill" data-prole="reels" data-p="${esc(p.id)}" aria-pressed="${!!p.reels}"${adm?"":" disabled"}>Wideo</button></div>
+      ${adm||mineRow?`<button class="avail${ab?" off":""}" data-absent="${esc(p.id)}">${ab?"Nie będzie":"Będzie"}</button>`:`<span class="avail${ab?" off":""}">${ab?"Nie będzie":"Będzie"}</span>`}
+      ${adm?`<button class="x" data-delperson="${esc(p.id)}" aria-label="Usuń ${esc(p.name)}">×</button>`:""}
+    </div>`;
+  }
+  h+=`</section>`;
+  if(adm){
+    h+=`<section class="panel"><h2>Dodaj osobę</h2>
+    <div class="addrow" style="margin-top:10px">
+      <input type="text" id="pName" placeholder="Imię" maxlength="40">
+      <div class="pills"><button class="pill" id="pCam" aria-pressed="true">Aparat</button><button class="pill" id="pReel" aria-pressed="false">Wideo</button></div>
+      <button class="btn primary" id="addPerson">Dodaj</button>
+    </div>
+  </section>
+  <p class="hint">Kliknij imię, żeby je poprawić. „Będzie” i „Nie będzie” dotyczą wybranego zjazdu.</p>`;
+    h+=accV.acc;
+  } else {
+    h+=`<p class="hint">„Będzie” i „Nie będzie” dotyczą wybranego zjazdu. Swoją nieobecność zgłaszasz sam, a zmiany w ekipie robi admin.</p>`;
+  }
+  return h;
+}
+
+async function acceptAccount(uid){
+  const a=S.pend.find(x=>x.id===uid); if(!a) return;
+  const sel=accSel[uid]||{role:"member",pid:"__new"};
+  let pid=sel.pid;
+  const b=writeBatch(db);
+  if(pid==="__new"){
+    pid=newId();
+    b.set(doc(db,"people",pid),{name:firstName(a.name)||a.email.split("@")[0],camera:true,reels:false,created:Date.now()});
+  }
+  b.set(doc(db,"users",uid),{email:a.email,name:a.name||"",role:sel.role==="admin"?"admin":"member",personId:pid});
+  b.delete(doc(db,"pending",uid));
+  delete accSel[uid];
+  await b.commit();
+  toast(`Zaakceptowano: ${firstName(a.name)||a.email}`);
+}
+
+const IMPORT_FIELDS={
+  people:["name","camera","reels","created"],
+  signups:["zjazd","slot","person","role"],
+  absences:["zjazd","person"],
+  reels:["title","type","person","deadline","status","notes","created","by"],
+  notes:["text"],
+  names:["text"],
+  zjazdy:["date"]
+};
+async function runImport(data){
+  if(!data||typeof data!=="object") throw new Error("bad-file");
+  const writes=[]; let skipped=0;
+  for(const col of Object.keys(IMPORT_FIELDS)){
+    const arr=data[col]; if(!Array.isArray(arr)) continue;
+    const snap=await getDocsFromServer(collection(db,col));
+    const have=new Set(snap.docs.map(d=>d.id));
+    for(const it of arr){
+      if(!it||typeof it.id!=="string"||!it.id||it.id.includes("/")) continue;
+      if(have.has(it.id)){skipped++;continue}
+      const d={}; for(const k of IMPORT_FIELDS[col]) if(it[k]!==undefined&&it[k]!==null) d[k]=it[k];
+      writes.push([col,it.id,d]); have.add(it.id);
+    }
+  }
+  for(let i=0;i<writes.length;i+=400){
+    const b=writeBatch(db);
+    writes.slice(i,i+400).forEach(([c,id,d])=>b.set(doc(db,c,id),d));
+    await b.commit();
+  }
+  await setDoc(doc(db,"meta","import"),{at:Date.now(),by:user.email,added:writes.length,skipped});
+  return {added:writes.length,skipped};
+}
+
+/* ---------- logowanie ---------- */
+function authMsg(e){
+  const c=(e&&e.code)||"";
+  if(c==="auth/unauthorized-domain") return "Ta domena nie jest dodana w Firebase (Authentication → Settings → Authorized domains).";
+  if(c==="auth/operation-not-allowed") return "Logowanie Google nie jest włączone w Firebase (Authentication → Sign-in method → Google).";
+  if(c==="auth/network-request-failed") return "Brak połączenia z internetem. Spróbuj ponownie.";
+  if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request"||c==="auth/user-cancelled") return "Okno logowania zostało zamknięte. Spróbuj jeszcze raz albo użyj logowania przez przekierowanie.";
+  return `Nie udało się zalogować${c?` (${c})`:""}. Spróbuj logowania przez przekierowanie.`;
+}
+async function login(mode){
+  if(!auth) return;
+  loginMsg=""; render();
+  const provider=new GoogleAuthProvider();
+  provider.setCustomParameters({prompt:"select_account"});
+  if(mode==="redirect"){
+    ss.set("media-redirect","1");
+    try{await signInWithRedirect(auth,provider)}catch(e){ss.del("media-redirect");loginMsg=authMsg(e);render()}
+    return;
+  }
+  try{ await signInWithPopup(auth,provider); }
+  catch(e){
+    console.warn(e);
+    const c=e&&e.code;
+    if(c==="auth/popup-blocked"||c==="auth/operation-not-supported-in-this-environment"||c==="auth/web-storage-unsupported") return login("redirect");
+    loginMsg=authMsg(e); render();
+  }
+}
+
+/* ---------- nasłuch na żywo ---------- */
+let dataSubs=[], adminSubs=[], accUnsub=null;
+function stopData(){dataSubs.forEach(u=>u());dataSubs=[];loaded=false;Object.assign(S,{people:[],signups:[],absences:[],reels:[],notes:{},zjazdy:{},names:{}});}
+function stopAdmin(){adminSubs.forEach(u=>u());adminSubs=[];S.users=[];S.pend=[];S.meta={};}
+function startData(){
+  if(dataSubs.length) return;
+  const got=new Set(), need=["people","signups","absences","reels","notes","names","zjazdy"];
+  let bootTimer=setTimeout(()=>{if(!loaded)banner("Grafik wczytuje się dłużej niż zwykle. Sprawdź internet i odśwież stronę.")},10000);
+  const docs=s=>s.docs.map(d=>({id:d.id,...d.data()}));
+  const sub=(col,fn)=>dataSubs.push(onSnapshot(collection(db,col),s=>{fn(s);got.add(col);if(got.size===need.length&&!loaded){loaded=true;clearTimeout(bootTimer);if(failShown&&/wczytuje/.test(document.getElementById("banner")?.textContent||""))clearBanner()}if(loaded)render()},err=>{console.error(err);clearTimeout(bootTimer);banner(err&&err.code==="permission-denied"?"Nie masz dostępu do grafiku.":"Nie udało się wczytać grafiku. Odśwież stronę.")}));
+  sub("people",s=>S.people=docs(s));
+  sub("signups",s=>S.signups=docs(s));
+  sub("absences",s=>S.absences=docs(s));
+  sub("reels",s=>S.reels=docs(s));
+  sub("notes",s=>{S.notes={};s.docs.forEach(d=>S.notes[d.id]=(d.data()||{}).text||"")});
+  sub("names",s=>{S.names={};s.docs.forEach(d=>S.names[d.id]=(d.data()||{}).text||"")});
+  sub("zjazdy",s=>{S.zjazdy={};s.docs.forEach(d=>S.zjazdy[d.id]=(d.data()||{}).date||"")});
+}
+function startAdmin(){
+  if(adminSubs.length) return;
+  const err=e=>console.error(e);
+  adminSubs.push(onSnapshot(collection(db,"users"),s=>{S.users=s.docs.map(d=>({id:d.id,...d.data()}));render()},err));
+  adminSubs.push(onSnapshot(collection(db,"pending"),s=>{S.pend=s.docs.map(d=>({id:d.id,...d.data()}));render()},err));
+  adminSubs.push(onSnapshot(doc(db,"meta","import"),s=>{S.meta.import=s.exists()?s.data():null;render()},err));
+}
+async function joinRequest(){
+  if(triedJoin||!user) return; triedJoin=true;
+  const base={email:user.email||"",name:user.displayName||""};
+  // Pierwszy admin: reguły pozwalają na to tylko adresowi wpisanemu w firestore.rules.
+  try{ await setDoc(doc(db,"users",user.uid),{...base,role:"admin",personId:BOOTSTRAP_PERSON_ID||""}); return; }catch(e){}
+  try{ await setDoc(doc(db,"pending",user.uid),{...base,created:Date.now()}); }catch(e){console.error(e);banner("Nie udało się wysłać prośby o dostęp. Odśwież stronę.");}
+}
+function watchAccount(){
+  accUnsub=onSnapshot(doc(db,"users",user.uid),{includeMetadataChanges:true},snap=>{
+    if(snap.metadata.hasPendingWrites&&gate!=="in") return;   // czekamy na potwierdzenie z serwera
+    const a=snap.exists()?snap.data():null;
+    if(a&&(a.role==="admin"||a.role==="member")){
+      account=a; me=a.personId||""; gate="in";
+      startData();
+      if(a.role==="admin") startAdmin(); else stopAdmin();
+      if(!greeted){greeted=true;toast(`Cześć, ${firstName(user.displayName)||person(me)?.name||""}!`)}
+    } else {
+      account=null; me=""; gate="pending"; stopData(); stopAdmin();
+      joinRequest();
+    }
+    render();
+  },e=>{console.error(e);gate="pending";banner("Nie udało się sprawdzić konta. Odśwież stronę.");render();});
+}
+
+/* ---------- zdarzenia ---------- */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");
+  if(!t){const c=e.target.closest("[data-selday]");if(c){selDay=c.dataset.selday;render();if(window.matchMedia("(max-width:700px)").matches){const dp=document.querySelector(".dayp");if(dp)dp.scrollIntoView({block:"nearest",behavior:"smooth"})}}return}
+  const d=t.dataset;
+  if(t.id==="modalNo"){closeAsk();return}
+  if(t.id==="modalYes"){const f=askFn;closeAsk();if(f)f();return}
+  if(t.id==="whoBtn"||d.logout!==undefined){if(user)ask(`Wylogować się z konta ${user.email}?`,()=>w(signOut(auth)),"Wyloguj",false);return}
+  if(d.login){login(d.login);return}
+  if(gate!=="in") return;
+  if(d.tab){tab=d.tab;ls.set("media-tab",tab);editingReel=null;showReelForm=false;render();window.scrollTo(0,0);return}
+  if(d.zj){zjazd=+d.zj;ls.set("media-zjazd",zjazd);openNote=null;render();return}
+  if(d.sign){if(!me)return;put("signups",signId(d.sign,d.role,me),{zjazd,slot:d.sign,person:me,role:d.role});toast("Zapisano");return}
+  if(d.unsign){del("signups",d.unsign);toast("Wypisano");return}
+  if(d.onlymissing!==undefined){onlyMissing=!onlyMissing;render();return}
+  if(d.opennote!==undefined){openNote=d.opennote;render();const ta=document.querySelector(`[data-note="${CSS.escape(openNote)}"]`);if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}return}
+  if(d.closenote!==undefined){document.activeElement.blur();openNote=null;render();return}
+  if(d.filter){reelFilter=d.filter;render();return}
+  if(d.addday!==undefined){editingReel=null;formDate=d.addday;showReelForm=true;render();const f=document.getElementById("cform");if(f)f.scrollIntoView({block:"start"});window.scrollBy(0,-(document.getElementById("top").offsetHeight+8));const i=document.getElementById("rTitle");if(i)i.focus({preventScroll:true});return}
+  if(d.onlymine!==undefined){onlyMine=!onlyMine;render();return}
+  if(d.editreel){editingReel=d.editreel;showReelForm=false;render();window.scrollTo(0,0);return}
+  if(t.id==="delReel"){const r=S.reels.find(x=>x.id===editingReel);if(r)ask(`Usunąć „${r.title}”?`,()=>{editingReel=null;del("reels",r.id);toast("Usunięto")});return}
+  if(t.id==="cancelReel"){editingReel=null;showReelForm=false;document.activeElement.blur();render();return}
+  if(t.id==="saveReel"){
+    const title=document.getElementById("rTitle").value.trim();
+    if(!title){document.getElementById("rTitle").focus();return}
+    const old=editingReel?S.reels.find(r=>r.id===editingReel):null;
+    const data={title,type:document.getElementById("rType").value,person:document.getElementById("rPerson").value,deadline:document.getElementById("rDeadline").value,
+      status:document.getElementById("rStatus").value,notes:document.getElementById("rNotes").value.trim(),created:(old&&old.created)||Date.now()};
+    if(old){if(old.by)data.by=old.by}else data.by=user.uid;
+    const id=editingReel; editingReel=null; showReelForm=false; document.activeElement.blur();
+    if(id) put("reels",id,data); else add("reels",data);
+    toast(id?"Zapisano zmiany":"Dodano do kalendarza"); return;
+  }
+  if(t.id==="pCam"||t.id==="pReel"){t.setAttribute("aria-pressed",String(t.getAttribute("aria-pressed")!=="true"));return}
+  if(t.id==="addPerson"){
+    const inp=document.getElementById("pName"); const name=inp.value.trim();
+    if(!name){inp.focus();return}
+    const cam=document.getElementById("pCam").getAttribute("aria-pressed")==="true", reel=document.getElementById("pReel").getAttribute("aria-pressed")==="true";
+    inp.value=""; inp.blur();
+    add("people",{name,camera:cam,reels:reel,created:Date.now()}); toast(`Dodano: ${name}`); return;
+  }
+  if(d.prole){const p=person(d.p);if(p&&isAdm())patch("people",p.id,{[d.prole]:!p[d.prole]});return}
+  if(d.absent){
+    if(!canSign(d.absent)) return;
+    const id=`${zjazd}_${d.absent}`;
+    if(isAbsent(zjazd,d.absent)){del("absences",id);toast("Oznaczono: będzie")}
+    else{
+      put("absences",id,{zjazd,person:d.absent});
+      S.signups.filter(s=>s.zjazd===zjazd&&s.person===d.absent).forEach(s=>del("signups",s.id));
+      toast("Oznaczono: nie będzie");
+    }
+    return;
+  }
+  if(d.delperson){
+    const p=person(d.delperson);
+    if(p)ask(`Usunąć ${p.name} z ekipy? Zniknie też ze wszystkich grafików.`,()=>{
+      S.signups.filter(s=>s.person===p.id).forEach(s=>del("signups",s.id));
+      S.absences.filter(a=>a.person===p.id).forEach(a=>del("absences",a.id));
+      S.users.filter(u=>u.personId===p.id).forEach(u=>w(updateDoc(doc(db,"users",u.id),{personId:""})));
+      del("people",p.id);
+      toast("Usunięto");
+    });
+    return;
+  }
+  if(d.accept){w(acceptAccount(d.accept));return}
+  if(d.reject){const a=S.pend.find(x=>x.id===d.reject);if(a)ask(`Odrzucić prośbę ${a.email}?`,()=>{w(deleteDoc(doc(db,"pending",a.id)));toast("Odrzucono")},"Odrzuć");return}
+  if(d.revoke){const u=S.users.find(x=>x.id===d.revoke);if(u)ask(`Odebrać dostęp ${u.name||u.email}?`,()=>{w(deleteDoc(doc(db,"users",u.id)));toast("Odebrano dostęp")},"Odbierz");return}
+  if(t.id==="importBtn"){
+    const f=document.getElementById("importFile").files[0];
+    if(!f){toast("Wybierz plik dane.json");return}
+    t.disabled=true; t.textContent="Importuję…";
+    f.text().then(txt=>runImport(JSON.parse(txt))).then(r=>{toast(r.added?`Zaimportowano: ${r.added}`:"Nic nowego do importu");})
+      .catch(e=>{console.error(e);banner(e instanceof SyntaxError||e.message==="bad-file"?"To nie jest poprawny plik dane.json.":e.code==="permission-denied"?"Import może zrobić tylko admin.":"Import się nie udał. Sprawdź internet i spróbuj ponownie.");render();})
+      .finally(()=>{const b=document.getElementById("importBtn");if(b){b.disabled=false;b.textContent="Importuj"}});
+    return;
+  }
+});
+document.addEventListener("change",e=>{
+  const t=e.target, d=t.dataset||{};
+  if(gate!=="in") return;
+  if(t.id==="zdate"){if(isAdm()){put("zjazdy","z"+zjazd,{date:t.value});toast("Zapisano datę")}return}
+  if(d.addto&&t.value){const p=person(t.value);put("signups",signId(d.addto,d.role,t.value),{zjazd,slot:d.addto,person:t.value,role:d.role});toast(`Dopisano: ${p?p.name:""}`);return}
+  if(d.vstatus){patch("reels",d.vstatus,{status:t.value});toast("Zmieniono status");return}
+  if(d.accrole){(accSel[d.accrole]||(accSel[d.accrole]={role:"member",pid:"__new"})).role=t.value;return}
+  if(d.accperson){(accSel[d.accperson]||(accSel[d.accperson]={role:"member",pid:"__new"})).pid=t.value;return}
+  if(d.userrole){w(updateDoc(doc(db,"users",d.userrole),{role:t.value}));toast("Zmieniono rolę");return}
+  if(d.userperson){w(updateDoc(doc(db,"users",d.userperson),{personId:t.value}));toast("Zapisano powiązanie");return}
+});
+document.addEventListener("focusout",e=>{
+  const t=e.target, ds=t.dataset||{};
+  if(gate!=="in") return;
+  if(ds.note!==undefined){
+    const v=t.value.trim();
+    if(v!==(S.notes[ds.note]||"")){put("notes",ds.note,{text:v});toast("Zapisano notatkę")}
+    openNote=null; pending=true;
+  }
+  if(ds.sname!==undefined){
+    const v=t.value.trim();
+    if(v!==(S.names[ds.sname]||"")){put("names",ds.sname,{text:v});toast("Zapisano nazwę")}
+  }
+  if(ds.pname!==undefined){
+    const v=t.value.trim(), p=person(ds.pname);
+    if(p&&v&&v!==p.name){patch("people",p.id,{name:v});toast("Zapisano imię")}
+    else if(p){t.value=p.name}
+  }
+  setTimeout(()=>{if(pending)render()},0);
+});
+document.addEventListener("keydown",e=>{
+  if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.selday){e.preventDefault();e.target.click();return}
+  if(e.key==="Escape"&&!document.getElementById("modal").hidden){closeAsk();return}
+  const ds=e.target.dataset||{};
+  if(e.key==="Enter"&&(ds.sname!==undefined||ds.pname!==undefined)){e.target.blur();return}
+  if(e.key==="Enter"&&e.target.id==="pName"){document.getElementById("addPerson").click();return}
+  if(e.key==="Escape"&&ds.pname!==undefined){const p=person(ds.pname);if(p)e.target.value=p.name;e.target.blur()}
+});
+window.addEventListener("resize",setHdr);
+
+/* ---------- start ---------- */
+render();
+if(!firebaseConfig||!firebaseConfig.apiKey||/WKLEJ/.test(firebaseConfig.apiKey)){gate="noconfig";render();}
+else{
+  app=initializeApp(firebaseConfig);
+  auth=getAuth(app);
+  auth.languageCode="pl";
+  try{ db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})}); }
+  catch(e){ console.warn("Brak trwałej pamięci podręcznej",e); db=getFirestore(app); }
+  getRedirectResult(auth).catch(e=>{console.warn(e);loginMsg=authMsg(e);}).finally(()=>{ss.del("media-redirect");if(!user&&gate==="boot")gate="out";render();});
+  onAuthStateChanged(auth,u=>{
+    if(accUnsub){accUnsub();accUnsub=null}
+    stopData(); stopAdmin();
+    user=u; account=null; me=""; triedJoin=false;
+    if(!u){ gate=ss.get("media-redirect")?"boot":"out"; greeted=false; render(); return; }
+    loginMsg=""; gate="boot"; render();
+    watchAccount();
+  });
+}
+</script>
+</body>
+</html>
