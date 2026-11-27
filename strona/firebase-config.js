@@ -1,5 +1,5 @@
 export const firebaseConfig = {
-  apiKey: "AIzaSyAP•••••••••••••••••••••••••••••••",
+  apiKey: ""AIzaSyAPyyHWejOaQN8RkibAONB3lAz92cgitVg",
   authDomain: "mediasum.firebaseapp.com",
   projectId: "mediasum",
   storageBucket: "mediasum.firebasestorage.app",
