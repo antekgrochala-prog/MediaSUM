@@ -1,13 +1,10 @@
-// Wklej tutaj config z Firebase Console → Ustawienia projektu → Twoje aplikacje → Web app.
-// Te wartości nie są tajne (Firebase ma je publiczne z założenia). Dostęp chronią reguły w firestore.rules.
 export const firebaseConfig = {
-  apiKey: "WKLEJ_TUTAJ",
-  authDomain: "WKLEJ_TUTAJ.firebaseapp.com",
-  projectId: "WKLEJ_TUTAJ",
-  storageBucket: "WKLEJ_TUTAJ.firebasestorage.app",
-  messagingSenderId: "WKLEJ_TUTAJ",
-  appId: "WKLEJ_TUTAJ"
+  apiKey: "AIzaSyAP•••••••••••••••••••••••••••••••",
+  authDomain: "mediasum.firebaseapp.com",
+  projectId: "mediasum",
+  storageBucket: "mediasum.firebasestorage.app",
+  messagingSenderId: "276548820808",
+  appId: "1:276548820808:web:bc66d2c40d5314ba769d7d"
 };
 
-// Osoba z ekipy (id z kolekcji people), z którą łączy się konto pierwszego admina przy pierwszym logowaniu.
 export const BOOTSTRAP_PERSON_ID = "antua";
